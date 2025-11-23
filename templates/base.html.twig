@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Todo App{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+        {% block stylesheets %}
+        {% endblock %}
+    </head>
+    <body>
+        <nav class="navbar">
+            <div class="container">
+                <a href="{{ path('app_frontend_todos') }}" class="navbar-brand">Todo App</a>
+                <div class="navbar-menu">
+                    <span id="navbarUser" class="navbar-user" style="display: none;"></span>
+                    <a id="loginLink" href="{{ path('app_frontend_login') }}" class="btn btn-secondary">Login</a>
+                    <a id="registerLink" href="{{ path('app_frontend_register') }}" class="btn btn-primary">Register</a>
+                    <a id="logoutLink" href="{{ path('app_frontend_logout') }}" class="btn btn-secondary" style="display: none;">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            {% block body %}{% endblock %}
+        </main>
+
+        <script src="{{ asset('assets/js/app.js') }}"></script>
+        <script>
+            // Update navbar based on authentication status
+            document.addEventListener('DOMContentLoaded', function() {
+                const token = getToken();
+                const loginLink = document.getElementById('loginLink');
+                const registerLink = document.getElementById('registerLink');
+                const logoutLink = document.getElementById('logoutLink');
+                const navbarUser = document.getElementById('navbarUser');
+
+                if (token) {
+                    if (loginLink) loginLink.style.display = 'none';
+                    if (registerLink) registerLink.style.display = 'none';
+                    if (logoutLink) logoutLink.style.display = 'inline-block';
+                    // Try to load user info if available
+                    loadUserInfo();
+                } else {
+                    if (loginLink) loginLink.style.display = 'inline-block';
+                    if (registerLink) registerLink.style.display = 'inline-block';
+                    if (logoutLink) logoutLink.style.display = 'none';
+                    if (navbarUser) navbarUser.style.display = 'none';
+                }
+
+                // Handle logout button click
+                if (logoutLink) {
+                    logoutLink.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        removeToken();
+                        window.location.href = '/login';
+                    });
+                }
+            });
+
+            async function loadUserInfo() {
+                try {
+                    const user = await apiRequest('/me').catch(() => null);
+                    if (user && document.getElementById('navbarUser')) {
+                        document.getElementById('navbarUser').textContent = `Welcome, ${user.firstname || 'User'}!`;
+                        document.getElementById('navbarUser').style.display = 'inline-block';
+                    }
+                } catch (e) {
+                    // User endpoint might not exist, that's okay
+                    console.error('Failed to load user info:', e);
+                }
+            }
+        </script>
+        {% block javascripts %}
+        {% endblock %}
+    </body>
+</html>

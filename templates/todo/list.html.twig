@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Todos - Todo App{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="todo-header">
+        <h3>List of todos</h3>
+        <a href="{{ path('app_frontend_todo_create') }}" class="btn btn-primary">Create Todo</a>
+    </div>
+
+    <div class="filters-section">
+        <div class="filter-group">
+            <label for="searchInput">Search</label>
+            <input type="text" id="searchInput" placeholder="Search by title or description...">
+        </div>
+        <div class="filter-group">
+            <label for="priorityFilter">Priority</label>
+            <select id="priorityFilter">
+                <option value="">All Priorities</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="sortSelect">Sort By</label>
+            <select id="sortSelect">
+                <option value="createdAt-desc">Newest First</option>
+                <option value="createdAt-asc">Oldest First</option>
+                <option value="priority-desc">Priority (High to Low)</option>
+                <option value="priority-asc">Priority (Low to High)</option>
+                <option value="dueDate-asc">Due Date (Earliest)</option>
+                <option value="dueDate-desc">Due Date (Latest)</option>
+                <option value="title-asc">Title (A-Z)</option>
+                <option value="title-desc">Title (Z-A)</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="loadingIndicator" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading todos...</p>
+    </div>
+
+    <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+    <div id="todosContainer" class="todos-container">
+        <!-- Todos will be loaded here -->
+    </div>
+
+    <div id="emptyState" class="empty-state" style="display: none;">
+        <p>No todos found. Create your first todo!</p>
+    </div>
+</div>
+
+<script src="{{ asset('assets/js/todo.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!isAuthenticated()) {
+            window.location.href = '/login';
+            return;
+        }
+        initTodoList();
+    });
+</script>
+{% endblock %}
+
